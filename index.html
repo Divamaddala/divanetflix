@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="title">Netflix India - Watch TV Shows Online, Watch Movies Online</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --netflix-red: #E50914;
+            --netflix-dark-red: #B20710;
+            --netflix-black: #141414;
+            --netflix-dark-gray: #222222;
+            --netflix-gray: #333333;
+            --netflix-light-gray: #757575;
+            --netflix-white: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --glow: 0 0 20px rgba(229, 9, 20, 0.3);
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--netflix-black);
+            color: var(--netflix-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--netflix-black), var(--netflix-dark-gray));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: var(--netflix-white);
+        }
+
+        .loading-logo {
+            width: 180px;
+            height: 40px;
+            background: var(--netflix-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto;
+            animation: pulse 2s infinite;
+            filter: drop-shadow(var(--glow));
+        }
+
+        .loading-text {
+            margin: 30px 0 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 6px;
+            background-color: var(--netflix-gray);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--netflix-red), #ff6b35);
+            border-radius: 3px;
+            animation: loading 3s ease-in-out forwards;
+        }
+
+        @keyframes loading {
+            to { width: 100%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--netflix-red), #ff6b35);
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+            transition: background-color 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background-color: var(--netflix-black);
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            width: 132px;
+            height: 40px;
+            background: var(--netflix-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            transition: var(--transition);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(var(--glow));
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .language-selector {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--netflix-gray);
+            color: var(--netflix-white);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .language-selector:hover {
+            border-color: var(--netflix-red);
+            box-shadow: var(--glow);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-signin {
+            background-color: var(--netflix-red);
+            color: var(--netflix-white);
+        }
+
+        .btn-signin:hover {
+            background-color: var(--netflix-dark-red);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow), var(--glow);
+        }
+
+        .btn-cta {
+            background-color: var(--netflix-red);
+            color: var(--netflix-white);
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-width: 180px;
+        }
+
+        .btn-cta:hover {
+            background-color: var(--netflix-dark-red);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow), var(--glow);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--netflix-black), var(--netflix-dark-gray), var(--netflix-black));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.4) 100%);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 950px;
+            padding: 0 50px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            10% { transform: translate(-2px, -1px); }
+            20% { transform: translate(2px, 1px); }
+            30% { transform: translate(-1px, 2px); }
+            40% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, -2px); }
+            60% { transform: translate(2px, 1px); }
+            70% { transform: translate(-2px, 1px); }
+            80% { transform: translate(1px, -1px); }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            margin-bottom: 15px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .hero-description {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            margin-bottom: 30px;
+            opacity: 0.8;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-form {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .email-container {
+            position: relative;
+            min-width: 350px;
+        }
+
+        .email-input {
+            width: 100%;
+            padding: 20px 15px 6px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--netflix-gray);
+            border-radius: 6px;
+            color: var(--netflix-white);
+            font-size: 1rem;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .email-input:focus {
+            outline: none;
+            border-color: var(--netflix-red);
+            box-shadow: var(--glow);
+            transform: scale(1.02);
+        }
+
+        .email-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--netflix-light-gray);
+            transition: var(--transition);
+            pointer-events: none;
+            font-size: 1rem;
+        }
+
+        .email-input:focus + .email-label,
+        .email-input:valid + .email-label {
+            top: 12px;
+            font-size: 0.8rem;
+            color: var(--netflix-red);
+            transform: none;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: var(--netflix-light-gray);
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid var(--netflix-red);
+            border-bottom: 2px solid var(--netflix-red);
+            transform: rotate(45deg);
+            margin: 0 auto 10px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Separator */
+        .section-separator {
+            height: 8px;
+            background-color: var(--netflix-dark-gray);
+            margin: 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Feature Sections */
+        .feature-section {
+            padding: 80px 50px;
+            background-color: var(--netflix-black);
+        }
+
+        .feature-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .feature-section.reverse .feature-content {
+            direction: rtl;
+        }
+
+        .feature-section.reverse .feature-text,
+        .feature-section.reverse .feature-media {
+            direction: ltr;
+        }
+
+        .feature-text h2 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .feature-text p {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            color: var(--netflix-light-gray);
+            line-height: 1.4;
+        }
+
+        .feature-media {
+            position: relative;
+        }
+
+        .feature-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+            background: var(--netflix-gray);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--netflix-light-gray);
+        }
+
+        .feature-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* Mobile Download Animation */
+        .mobile-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .download-animation {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--netflix-black);
+            border: 2px solid var(--netflix-gray);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 60%;
+            animation: slideInUp 2s ease infinite;
+        }
+
+        .download-poster {
+            width: 50px;
+            height: 70px;
+            border-radius: 4px;
+            background: var(--netflix-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+        }
+
+        .download-text {
+            flex: 1;
+        }
+
+        .download-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .download-status {
+            color: #0073e6;
+            font-size: 0.8rem;
+        }
+
+        .download-gif {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--netflix-red);
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes slideInUp {
+            0%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 80px 50px;
+            background-color: var(--netflix-black);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .faq-title {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            margin-bottom: 8px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: var(--transition);
+        }
+
+        .faq-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .faq-question {
+            width: 100%;
+            background-color: var(--netflix-dark-gray);
+            border: none;
+            padding: 24px 30px;
+            text-align: left;
+            color: var(--netflix-white);
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .faq-question:hover {
+            background-color: var(--netflix-gray);
+        }
+
+        .faq-icon {
+            font-size: 2rem;
+            font-weight: 300;
+            transition: var(--transition);
+            color: var(--netflix-red);
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            background-color: var(--netflix-gray);
+            padding: 0 30px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding: 24px 30px;
+        }
+
+        .faq-answer p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--netflix-white);
+            margin: 0;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid var(--netflix-gray);
+        }
+
+        .final-cta p {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--netflix-black);
+            padding: 80px 50px 40px;
+            border-top: 1px solid var(--netflix-gray);
+        }
+
+        .footer-contact {
+            margin-bottom: 30px;
+            color: var(--netflix-light-gray);
+        }
+
+        .footer-contact a {
+            color: var(--netflix-light-gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-contact a:hover {
+            color: var(--netflix-white);
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .footer-column a {
+            color: var(--netflix-light-gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-column a:hover {
+            color: var(--netflix-white);
+        }
+
+        .footer-language {
+            margin-bottom: 30px;
+        }
+
+        .footer-country {
+            color: var(--netflix-light-gray);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Notification System */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .notification.success {
+            background: rgba(76, 175, 80, 0.9);
+        }
+
+        .notification.error {
+            background: rgba(244, 67, 54, 0.9);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 960px) {
+            .navbar {
+                padding: 15px 25px;
+            }
+            
+            .feature-content {
+                grid-template-columns: 1fr;
+                gap: 50px;
+                text-align: center;
+            }
+            
+            .feature-section.reverse .feature-content {
+                direction: ltr;
+            }
+            
+            .hero-form {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .email-container {
+                min-width: 100%;
+                max-width: 400px;
+            }
+            
+            .footer-links {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            
+            .hero-content {
+                padding: 0 20px;
+            }
+            
+            .feature-section {
+                padding: 60px 20px;
+            }
+            
+            .faq-section {
+                padding: 60px 20px;
+            }
+            
+            .footer {
+                padding: 60px 20px 30px;
+            }
+            
+            .footer-links {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .faq-question {
+                padding: 20px;
+                font-size: 1.1rem;
+            }
+            
+            .faq-answer {
+                padding: 0 20px;
+            }
+            
+            .faq-item.active .faq-answer {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">Diva_NETFLIX</div>
+            <div class="loading-text" data-translate="loading">Loading Diva_Netflix...</div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="logo">Diva_NETFLIX</div>
+            </div>
+            <div class="nav-right">
+                <select class="language-selector" id="language-selector">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+                <button class="btn btn-signin" data-translate="signin">Sign In</button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-background">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="hero-content">
+                <h1 class="hero-title" data-translate="hero-title">Unlimited movies, TV shows, and more</h1>
+                <p class="hero-subtitle" data-translate="hero-subtitle">Watch anywhere. Cancel anytime.</p>
+                <p class="hero-description" data-translate="hero-description">Ready to watch? Enter your email to create or restart your membership.</p>
+                
+                <div class="hero-form">
+                    <div class="email-container">
+                        <input type="email" class="email-input" placeholder="" required>
+                        <label class="email-label" data-translate="email-placeholder">Email address</label>
+                    </div>
+                    <button class="btn btn-cta" data-translate="get-started">Get Started</button>
+                </div>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="scroll-indicator">
+                <div class="scroll-arrow"></div>
+                <span data-translate="scroll-down">Scroll Down</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Feature Sections -->
+    <section class="feature-section">
+        <div class="feature-content">
+            <div class="feature-text">
+                <h2 data-translate="feature1-title">Enjoy on your TV</h2>
+                <p data-translate="feature1-desc">Watch on Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, Blu-ray players, and more.</p>
+            </div>
+            <div class="feature-media">
+ <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/tv.png" alt="TV" class="feature-image">            </div>
+        <video class="feature-video" autoplay muted loop>
+                        <source src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/video-tv-in-0819.m4v" type="video/mp4">
+                    </video>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <section class="feature-section reverse">
+        <div class="feature-content">
+            <div class="feature-media">
+                <div class="mobile-container">
+                   <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/mobile-0819.jpg" alt="Mobile" class="feature-image">
+                    <div class="download-animation">
+                        <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/boxshot.png" alt="Stranger Things" class="download-poster">
+                        <div class="download-text">
+                            <div class="download-title">Stranger Things</div>
+                            <div class="download-status" data-translate="downloading">Downloading...</div>
+                        </div>
+                        <div class="download-gif"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="feature-text">
+                <h2 data-translate="feature2-title">Download your shows to watch offline</h2>
+                <p data-translate="feature2-desc">Save your favorites easily and always have something to watch.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <section class="feature-section">
+        <div class="feature-content">
+            <div class="feature-text">
+                <h2 data-translate="feature3-title">Watch everywhere</h2>
+                <p data-translate="feature3-desc">Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.</p>
+            </div>
+            <div class="feature-media">
+                <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/device-pile-in.png" alt="Devices" class="feature-image">
+                  
+            </div>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <section class="feature-section reverse">
+        <div class="feature-content">
+            <div class="feature-media">
+                <div class="feature-image"><img src="https://occ-0-6335-3647.1.nflxso.net/dnm/api/v6/19OhWN2dO19C9txTON9tvTFtefw/AAAABVr8nYuAg0xDpXDv0VI9HUoH7r2aGp4TKRCsKNQrMwxzTtr-NlwOHeS8bCI2oeZddmu3nMYr3j9MjYhHyjBASb1FaOGYZNYvPBCL.png?r=54d" alt="Kids Profile" class="feature-image"></div>
+            </div>
+            <div class="feature-text">
+                <h2 data-translate="feature4-title">Create profiles for kids</h2>
+                <p data-translate="feature4-desc">Send kids on adventures with their favorite characters in a space made just for them—free with your membership.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <h2 class="faq-title" data-translate="faq-title">Frequently Asked Questions</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq1-q">What is Netflix?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq3-a">Watch anywhere, anytime. Sign in with your Netflix account to watch instantly on the web at netflix.com from your personal computer or on any internet-connected device that offers the Netflix app.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq4-q">How do I cancel?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq4-a">Netflix is flexible. There are no pesky contracts and no commitments. You can easily cancel your account online in two clicks. There are no cancellation fees – start or stop your account anytime.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq5-q">What can I watch on Netflix?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq5-a">Netflix has an extensive library of feature films, documentaries, TV shows, anime, award-winning Netflix originals, and more. Watch as much as you want, anytime you want.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq6-q">Is Netflix good for kids?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq6-a">The Netflix Kids experience is included in your membership to give parents control while kids enjoy family-friendly TV shows and movies in their own space.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final CTA -->
+            <div class="final-cta">
+                <p data-translate="ready-watch">Ready to watch? Enter your email to create or restart your membership.</p>
+                <div class="hero-form">
+                    <div class="email-container">
+                        <input type="email" class="email-input" placeholder="" required>
+                        <label class="email-label" data-translate="email-placeholder">Email address</label>
+                    </div>
+                    <button class="btn btn-cta" data-translate="get-started">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-contact">
+                <span data-translate="questions">Questions? Call</span> 
+                <a href="tel:000-800-919-1694">000-800-919-1694</a>
+            </p>
+            
+            <div class="footer-links">
+                <div class="footer-column">
+                    <a href="#" data-translate="faq">FAQ</a>
+                    <a href="#" data-translate="investor">Investor Relations</a>
+                    <a href="#" data-translate="privacy">Privacy</a>
+                    <a href="#" data-translate="speed-test">Speed Test</a>
+                </div>
+                <div class="footer-column">
+                    <a href="#" data-translate="help-center">Help Centre</a>
+                    <a href="#" data-translate="jobs">Jobs</a>
+                    <a href="#" data-translate="cookie">Cookie Preferences</a>
+                    <a href="#" data-translate="legal">Legal Notices</a>
+                </div>
+                <div class="footer-column">
+                    <a href="#" data-translate="account">Account</a>
+                    <a href="#" data-translate="ways-watch">Ways to Watch</a>
+                    <a href="#" data-translate="corporate">Corporate Information</a>
+                    <a href="#" data-translate="only-netflix">Only on Netflix</a>
+                </div>
+                <div class="footer-column">
+                    <a href="#" data-translate="media-center">Media Centre</a>
+                    <a href="#" data-translate="terms">Terms of Use</a>
+                    <a href="#" data-translate="contact">Contact Us</a>
+                </div>
+            </div>
+
+            <div class="footer-language">
+                <select class="language-selector">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+            </div>
+
+            <p class="footer-country" data-translate="netflix-india">Netflix India</p>
+        </div>
+    </footer>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progress-bar"></div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <script>
+        // Netflix Clone - JavaScript
+        class NetflixClone {
+            constructor() {
+                this.currentLanguage = 'en';
+                this.translations = {
+                    en: {
+                        'title': 'Netflix India - Watch TV Shows Online, Watch Movies Online',
+                        'loading': 'Loading Netflix...',
+                        'signin': 'Sign In',
+                        'hero-title': 'Unlimited movies, TV shows, and more',
+                        'hero-subtitle': 'Watch anywhere. Cancel anytime.',
+                        'hero-description': 'Ready to watch? Enter your email to create or restart your membership.',
+                        'email-placeholder': 'Email address',
+                        'get-started': 'Get Started',
+                        'scroll-down': 'Scroll Down',
+                        'feature1-title': 'Enjoy on your TV',
+                        'feature1-desc': 'Watch on Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, Blu-ray players, and more.',
+                        'feature2-title': 'Download your shows to watch offline',
+                        'feature2-desc': 'Save your favorites easily and always have something to watch.',
+                        'downloading': 'Downloading...',
+                        'feature3-title': 'Watch everywhere',
+                        'feature3-desc': 'Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.',
+                        'feature4-title': 'Create profiles for kids',
+                        'feature4-desc': 'Send kids on adventures with their favorite characters in a space made just for them—free with your membership.',
+                        'faq-title': 'Frequently Asked Questions',
+                        'faq1-q': 'What is Netflix?',
+                        'faq1-a': 'Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies and documentaries on thousands of internet-connected devices.',
+                        'faq2-q': 'How much does Netflix cost?',
+                        'faq2-a': 'Watch Netflix on your smartphone, tablet, Smart TV, laptop, or streaming device, all for one fixed monthly fee. Plans range from ₹149 to ₹649 a month. No extra costs, no contracts.',
+                        'faq3-q': 'Where can I watch?',
+                        'faq3-a': 'Watch anywhere, anytime. Sign in with your Netflix account to watch instantly on the web at netflix.com from your personal computer or on any internet-connected device that offers the Netflix app.',
+                        'faq4-q': 'How do I cancel?',
+                        'faq4-a': 'Netflix is flexible. There are no pesky contracts and no commitments. You can easily cancel your account online in two clicks. There are no cancellation fees – start or stop your account anytime.',
+                        'faq5-q': 'What can I watch on Netflix?',
+                        'faq5-a': 'Netflix has an extensive library of feature films, documentaries, TV shows, anime, award-winning Netflix originals, and more. Watch as much as you want, anytime you want.',
+                        'faq6-q': 'Is Netflix good for kids?',
+                        'faq6-a': 'The Netflix Kids experience is included in your membership to give parents control while kids enjoy family-friendly TV shows and movies in their own space.',
+                        'ready-watch': 'Ready to watch? Enter your email to create or restart your membership.',
+                        'questions': 'Questions? Call',
+                        'faq': 'FAQ',
+                        'investor': 'Investor Relations',
+                        'privacy': 'Privacy',
+                        'speed-test': 'Speed Test',
+                        'help-center': 'Help Centre',
+                        'jobs': 'Jobs',
+                        'cookie': 'Cookie Preferences',
+                        'legal': 'Legal Notices',
+                        'account': 'Account',
+                        'ways-watch': 'Ways to Watch',
+                        'corporate': 'Corporate Information',
+                        'only-netflix': 'Only on Netflix',
+                        'media-center': 'Media Centre',
+                        'terms': 'Terms of Use',
+                        'contact': 'Contact Us',
+                        'netflix-india': 'Netflix India'
+                    },
+                    te: {
+                        'title': 'నెట్‌ఫ్లిక్స్ ఇండియా - ఆన్‌లైన్‌లో టీవీ షోలు చూడండి',
+                        'loading': 'నెట్‌ఫ్లిక్స్ లోడ్ అవుతోంది...',
+                        'signin': 'సైన్ ఇన్',
+                        'hero-title': 'అపరిమిత సినిమాలు, టీవీ షోలు మరియు మరిన్ని',
+                        'hero-subtitle': 'ఎక్కడైనా చూడండి. ఎప్పుడైనా రద్దు చేయండి.',
+                        'hero-description': 'చూడటానికి సిద్ధంగా ఉన్నారా? మీ సభ్యత్వాన్ని సృష్టించడానికి మీ ఇమెయిల్‌ను నమోదు చేయండి.',
+                        'email-placeholder': 'ఇమెయిల్ చిరునామా',
+                        'get-started': 'ప్రారంభించండి'
+                        // Add more Telugu translations as needed
+                    }
+                };
+                
+                this.particles = [];
+                this.mouseX = 0;
+                this.mouseY = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.handleLoading();
+                this.setupParticleBackground();
+                this.setupScrollEffects();
+                this.setupFAQ();
+                this.setupFormValidation();
+                this.setupLanguageSwitcher();
+                this.updateLanguage(this.currentLanguage);
+            }
+
+            handleLoading() {
+                const loadingScreen = document.getElementById('loading-screen');
+                const progress = document.querySelector('.loading-progress');
+                
+                let progressValue = 0;
+                const interval = setInterval(() => {
+                    progressValue += Math.random() * 15;
+                    if (progressValue >= 100) {
+                        progressValue = 100;
+                        clearInterval(interval);
+                        
+                        setTimeout(() => {
+                            loadingScreen.style.opacity = '0';
+                            loadingScreen.style.visibility = 'hidden';
+                            document.body.style.overflow = 'visible';
+                        }, 500);
+                    }
+                    progress.style.width = progressValue + '%';
+                }, 200);
+            }
+
+            setupParticleBackground() {
+                const canvas = document.getElementById('particle-canvas');
+                if (!canvas) return;
+                
+                const ctx = canvas.getContext('2d');
+                let animationId;
+                
+                const resizeCanvas = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                
+                resizeCanvas();
+                
+                const createParticles = () => {
+                    this.particles = [];
+                    const particleCount = Math.floor((canvas.width * canvas.height) / 15000);
+                    
+                    for (let i = 0; i < particleCount; i++) {
+                        this.particles.push({
+                            x: Math.random() * canvas.width,
+                            y: Math.random() * canvas.height,
+                            vx: (Math.random() - 0.5) * 0.5,
+                            vy: (Math.random() - 0.5) * 0.5,
+                            size: Math.random() * 2 + 1,
+                            alpha: Math.random() * 0.5 + 0.2,
+                            hue: Math.random() * 60 + 320
+                        });
+                    }
+                };
+                
+                const updateParticles = () => {
+                    this.particles.forEach(particle => {
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+                        
+                        const dx = this.mouseX - particle.x;
+                        const dy = this.mouseY - particle.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 100) {
+                            const force = (100 - distance) / 100;
+                            particle.vx -= (dx / distance) * force * 0.01;
+                            particle.vy -= (dy / distance) * force * 0.01;
+                        }
+                        
+                        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+                        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+                        
+                        particle.x = Math.max(0, Math.min(canvas.width, particle.x));
+                        particle.y = Math.max(0, Math.min(canvas.height, particle.y));
+                        
+                        particle.vx *= 0.99;
+                        particle.vy *= 0.99;
+                        
+                        particle.alpha += Math.sin(Date.now() * 0.001 + particle.x * 0.01) * 0.01;
+                        particle.alpha = Math.max(0.1, Math.min(0.7, particle.alpha));
+                    });
+                };
+                
+                const drawParticles = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    this.particles.forEach(particle => {
+                        ctx.save();
+                        ctx.globalAlpha = particle.alpha;
+                        ctx.fillStyle = `hsl(${particle.hue}, 70%, 60%)`;
+                        ctx.shadowColor = `hsl(${particle.hue}, 70%, 60%)`;
+                        ctx.shadowBlur = 10;
+                        
+                        ctx.beginPath();
+                        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    
+                    this.particles.forEach((particle, i) => {
+                        for (let j = i + 1; j < this.particles.length; j++) {
+                            const other = this.particles[j];
+                            const dx = particle.x - other.x;
+                            const dy = particle.y - other.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance < 80) {
+                                ctx.save();
+                                ctx.globalAlpha = (80 - distance) / 80 * 0.2;
+                                ctx.strokeStyle = `hsl(${(particle.hue + other.hue) / 2}, 70%, 60%)`;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(particle.x, particle.y);
+                                ctx.lineTo(other.x, other.y);
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        }
+                    });
+                };
+                
+                const animate = () => {
+                    updateParticles();
+                    drawParticles();
+                    animationId = requestAnimationFrame(animate);
+                };
+                
+                createParticles();
+                animate();
+                
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    createParticles();
+                });
+                
+                window.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX;
+                    this.mouseY = e.clientY;
+                });
+            }
+
+            setupScrollEffects() {
+                const progressBar = document.getElementById('progress-bar');
+                const navbar = document.querySelector('.navbar');
+                let ticking = false;
+                
+                const updateScrollProgress = () => {
+                    const scrollTop = window.pageYOffset;
+                    const docHeight = document.body.scrollHeight - window.innerHeight;
+                    const progress = (scrollTop / docHeight) * 100;
+                    
+                    if (progressBar) {
+                        progressBar.style.width = progress + '%';
+                    }
+                    
+                    if (navbar) {
+                        if (scrollTop > 50) {
+                            navbar.classList.add('scrolled');
+                        } else {
+                            navbar.classList.remove('scrolled');
+                        }
+                    }
+                    
+                    ticking = false;
+                };
+                
+                window.addEventListener('scroll', () => {
+                    if (!ticking) {
+                        requestAnimationFrame(updateScrollProgress);
+                        ticking = true;
+                    }
+                });
+                
+                const scrollIndicator = document.querySelector('.scroll-indicator');
+                if (scrollIndicator) {
+                    scrollIndicator.addEventListener('click', () => {
+                        const firstFeature = document.querySelector('.feature-section');
+                        if (firstFeature) {
+                            firstFeature.scrollIntoView({ 
+                                behavior: 'smooth',
+                                block: 'start' 
+                            });
+                        }
+                    });
+                }
+            }
+
+            setupFAQ() {
+                const faqItems = document.querySelectorAll('.faq-item');
+                
+                faqItems.forEach(item => {
+                    const question = item.querySelector('.faq-question');
+                    const answer = item.querySelector('.faq-answer');
+                    
+                    if (question && answer) {
+                        question.addEventListener('click', () => {
+                            const isActive = item.classList.contains('active');
+                            
+                            faqItems.forEach(otherItem => {
+                                if (otherItem !== item) {
+                                    otherItem.classList.remove('active');
+                                }
+                            });
+                            
+                            if (isActive) {
+                                item.classList.remove('active');
+                            } else {
+                                item.classList.add('active');
+                                
+                                setTimeout(() => {
+                                    const rect = item.getBoundingClientRect();
+                                    if (rect.bottom > window.innerHeight) {
+                                        item.scrollIntoView({ 
+                                            behavior: 'smooth',
+                                            block: 'nearest'
+                                        });
+                                    }
+                                }, 300);
+                            }
+                        });
+                    }
+                });
+            }
+
+            setupFormValidation() {
+                const emailInputs = document.querySelectorAll('.email-input');
+                const ctaButtons = document.querySelectorAll('.btn-cta');
+                
+                const validateEmail = (email) => {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    return emailRegex.test(email);
+                };
+                
+                const showNotification = (message, type = 'success') => {
+                    const container = document.getElementById('notification-container');
+                    if (!container) return;
+                    
+                    const notification = document.createElement('div');
+                    notification.className = `notification ${type}`;
+                    notification.textContent = message;
+                    
+                    container.appendChild(notification);
+                    
+                    setTimeout(() => notification.classList.add('show'), 100);
+                    
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                        setTimeout(() => container.removeChild(notification), 300);
+                    }, 3000);
+                };
+                
+                emailInputs.forEach(input => {
+                    const container = input.closest('.hero-form, .final-cta');
+                    const button = container?.querySelector('.btn-cta');
+                    
+                    input.addEventListener('input', () => {
+                        const isValid = validateEmail(input.value);
+                        
+                        if (button) {
+                            button.disabled = !isValid;
+                            button.style.opacity = isValid ? '1' : '0.6';
+                        }
+                        
+                        if (input.value && !isValid) {
+                            input.style.borderColor = '#f44336';
+                        } else if (isValid) {
+                            input.style.borderColor = '#4CAF50';
+                        } else {
+                            input.style.borderColor = '';
+                        }
+                    });
+                    
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && validateEmail(input.value)) {
+                            const button = container?.querySelector('.btn-cta');
+                            if (button) button.click();
+                        }
+                    });
+                });
+                
+                ctaButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const container = button.closest('.hero-form, .final-cta');
+                        const emailInput = container?.querySelector('.email-input');
+                        
+                        if (emailInput && validateEmail(emailInput.value)) {
+                            showNotification('Welcome to Netflix! Redirecting to sign up...', 'success');
+                            
+                            setTimeout(() => {
+                                console.log('Redirecting to Netflix signup with email:', emailInput.value);
+                            }, 2000);
+                        } else {
+                            showNotification('Please enter a valid email address.', 'error');
+                            if (emailInput) emailInput.focus();
+                        }
+                    });
+                });
+            }
+
+            setupLanguageSwitcher() {
+                const languageSelectors = document.querySelectorAll('.language-selector');
+                
+                languageSelectors.forEach(selector => {
+                    selector.addEventListener('change', (e) => {
+                        this.updateLanguage(e.target.value);
+                        
+                        languageSelectors.forEach(otherSelector => {
+                            if (otherSelector !== selector) {
+                                otherSelector.value = e.target.value;
+                            }
+                        });
+                    });
+                });
+            }
+
+            updateLanguage(langCode) {
+                this.currentLanguage = langCode;
+                const translations = this.translations[langCode] || this.translations.en;
+                
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[key]) {
+                        if (element.tagName === 'INPUT') {
+                            element.placeholder = translations[key];
+                        } else {
+                            element.textContent = translations[key];
+                        }
+                    }
+                });
+                
+                if (translations.title) {
+                    document.title = translations.title;
+                }
+                
+                document.documentElement.setAttribute('lang', langCode);
+            }
+        }
+
+        // Initialize the Netflix Clone
+        const netflix = new NetflixClone();
+    </script>
+</body>
