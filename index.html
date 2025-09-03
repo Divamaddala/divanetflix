@@ -798,6 +798,30 @@
             .faq-item.active .faq-answer {
                 padding: 20px;
             }
+
+            .email-container {
+                min-width: 100%;
+            }
+            
+            .btn-cta {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .logo {
+                width: 100px;
+                font-size: 16px;
+            }
+            
+            .language-selector {
+                padding: 6px 8px;
+                font-size: 0.8rem;
+            }
+            
+            .btn-signin {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
         }
     </style>
 </head>
@@ -867,10 +891,10 @@
                 <p data-translate="feature1-desc">Watch on Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, Blu-ray players, and more.</p>
             </div>
             <div class="feature-media">
- <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/tv.png" alt="TV" class="feature-image">            </div>
-        <video class="feature-video" autoplay muted loop>
-                        <source src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/video-tv-in-0819.m4v" type="video/mp4">
-                    </video>
+                <div class="feature-image">
+                    <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/tv.png" alt="TV" style="width: 100%">
+                </div>
+            </div>
         </div>
     </section>
 
@@ -880,9 +904,11 @@
         <div class="feature-content">
             <div class="feature-media">
                 <div class="mobile-container">
-                   <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/mobile-0819.jpg" alt="Mobile" class="feature-image">
+                    <div class="feature-image">
+                        <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/mobile-0819.jpg" alt="Mobile" style="width: 100%">
+                    </div>
                     <div class="download-animation">
-                        <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/boxshot.png" alt="Stranger Things" class="download-poster">
+                        <div class="download-poster">Stranger Things</div>
                         <div class="download-text">
                             <div class="download-title">Stranger Things</div>
                             <div class="download-status" data-translate="downloading">Downloading...</div>
@@ -907,8 +933,9 @@
                 <p data-translate="feature3-desc">Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.</p>
             </div>
             <div class="feature-media">
-                <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/device-pile-in.png" alt="Devices" class="feature-image">
-                  
+                <div class="feature-image">
+                    <img src="https://assets.nflxext.com/ffe/siteui/acquisition/ourStory/fuji/desktop/device-pile-in.png" alt="Devices" style="width: 100%">
+                </div>
             </div>
         </div>
     </section>
@@ -918,7 +945,9 @@
     <section class="feature-section reverse">
         <div class="feature-content">
             <div class="feature-media">
-                <div class="feature-image"><img src="https://occ-0-6335-3647.1.nflxso.net/dnm/api/v6/19OhWN2dO19C9txTON9tvTFtefw/AAAABVr8nYuAg0xDpXDv0VI9HUoH7r2aGp4TKRCsKNQrMwxzTtr-NlwOHeS8bCI2oeZddmu3nMYr3j9MjYhHyjBASb1FaOGYZNYvPBCL.png?r=54d" alt="Kids Profile" class="feature-image"></div>
+                <div class="feature-image">
+                    <img src="https://occ-0-6335-3647.1.nflxso.net/dnm/api/v6/19OhWN2dO19C9txTON9tvTFtefw/AAAABVr8nYuAg0xDpXDv0VI9HUoH7r2aGp4TKRCsKNQrMwxzTtr-NlwOHeS8bCI2oeZddmu3nMYr3j9MjYhHyjBASb1FaOGYZNYvPBCL.png?r=54d" alt="Kids Profile" style="width: 100%">
+                </div>
             </div>
             <div class="feature-text">
                 <h2 data-translate="feature4-title">Create profiles for kids</h2>
@@ -937,6 +966,26 @@
                 <div class="faq-item">
                     <button class="faq-question">
                         <span data-translate="faq1-q">What is Netflix?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq1-a">Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies, anime, documentaries, and more on thousands of internet-connected devices.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq2-q">How much does Netflix cost?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-translate="faq2-a">Watch Netflix on your smartphone, tablet, Smart TV, laptop, or streaming device, all for one fixed monthly fee. Plans range from ₹149 to ₹649 a month. No extra costs, no contracts.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span data-translate="faq3-q">Where can I watch?</span>
                         <span class="faq-icon">+</span>
                     </button>
                     <div class="faq-answer">
@@ -1024,7 +1073,7 @@
             </div>
 
             <div class="footer-language">
-                <select class="language-selector">
+                <select class="language-selector" id="footer-language-selector">
                     <option value="en">English</option>
                     <option value="te">తెలుగు</option>
                 </select>
@@ -1067,7 +1116,7 @@
                         'feature4-desc': 'Send kids on adventures with their favorite characters in a space made just for them—free with your membership.',
                         'faq-title': 'Frequently Asked Questions',
                         'faq1-q': 'What is Netflix?',
-                        'faq1-a': 'Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies and documentaries on thousands of internet-connected devices.',
+                        'faq1-a': 'Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies, anime, documentaries, and more on thousands of internet-connected devices.',
                         'faq2-q': 'How much does Netflix cost?',
                         'faq2-a': 'Watch Netflix on your smartphone, tablet, Smart TV, laptop, or streaming device, all for one fixed monthly fee. Plans range from ₹149 to ₹649 a month. No extra costs, no contracts.',
                         'faq3-q': 'Where can I watch?',
@@ -1098,15 +1147,55 @@
                         'netflix-india': 'Netflix India'
                     },
                     te: {
-                        'title': 'నెట్‌ఫ్లిక్స్ ఇండియా - ఆన్‌లైన్‌లో టీవీ షోలు చూడండి',
+                        'title': 'నెట్‌ఫ్లిక్స్ ఇండియా - ఆన్‌లైన్‌లో టీవీ షోలు చూడండి, సినిమాలు చూడండి',
                         'loading': 'నెట్‌ఫ్లిక్స్ లోడ్ అవుతోంది...',
                         'signin': 'సైన్ ఇన్',
                         'hero-title': 'అపరిమిత సినిమాలు, టీవీ షోలు మరియు మరిన్ని',
                         'hero-subtitle': 'ఎక్కడైనా చూడండి. ఎప్పుడైనా రద్దు చేయండి.',
-                        'hero-description': 'చూడటానికి సిద్ధంగా ఉన్నారా? మీ సభ్యత్వాన్ని సృష్టించడానికి మీ ఇమెయిల్‌ను నమోదు చేయండి.',
+                        'hero-description': 'చూడటానికి సిద్ధంగా ఉన్నారా? మీ సభ్యత్వాన్ని సృష్టించడానికి లేదా పునరారంభించడానికి మీ ఇమెయిల్‌ను నమోదు చేయండి.',
                         'email-placeholder': 'ఇమెయిల్ చిరునామా',
-                        'get-started': 'ప్రారంభించండి'
-                        // Add more Telugu translations as needed
+                        'get-started': 'ప్రారంభించండి',
+                        'scroll-down': 'క్రింద స్క్రోల్ చేయండి',
+                        'feature1-title': 'మీ టీవీలో ఆస్వాదించండి',
+                        'feature1-desc': 'స్మార్ట్ టీవీలు, ప్లేస్టేషన్, Xbox, క్రోమ్‌కాస్ట్, ఆపిల్ టీవీ, బ్లూరే ప్లేయర్లు మరియు మరిన్నింటిపై చూడండి.',
+                        'feature2-title': 'ఆఫ్‌లైన్‌లో చూడటానికి మీ షోలను డౌన్‌లోడ్ చేసుకోండి',
+                        'feature2-desc': 'మీ ఇష్టమైన వాటిని సులభంగా సేవ్ చేసుకోండి మరియు ఎల్లప్పుడూ చూడడానికి ఏదో ఉంచండి.',
+                        'downloading': 'డౌన్‌లోడ్ అవుతోంది...',
+                        'feature3-title': 'అన్ని చోట్ల చూడండి',
+                        'feature3-desc': 'మీ ఫోన్, టాబ్లెట్, ల్యాప్‌టాప్ మరియు టీవీలో అపరిమిత సినిమాలు మరియు టీవీ షోలను స్ట్రీమ్ చేయండి.',
+                        'feature4-title': 'పిల్లల కోసం ప్రొఫైల్‌లను సృష్టించండి',
+                        'feature4-desc': 'మీ సభ్యత్వంతో ఉచితంగా పిల్లలను వారి ఇష్టమైన పాత్రలతో సాహసయాత్రలకు పంపండి.',
+                        'faq-title': 'తరచుగా అడుగు ప్రశ్నలు',
+                        'faq1-q': 'నెట్‌ఫ్లిక్స్ అంటే ఏమిటి?',
+                        'faq1-a': 'నెట్‌ఫ్లిక్స్ అనేది స్ట్రీమింగ్ సేవ, ఇది వేలాది ఇంటర్నెట్-కనెక్ట్ చేయబడిన పరికరాలపై విస్తృతమైన అవార్డు గెలుచుకున్న టీవీ షోలు, సినిమాలు, యానిమే, డాక్యుమెంటరీలు మరియు మరిన్నింటిని అందిస్తుంది.',
+                        'faq2-q': 'నెట్‌ఫ్లిక్స్ ఎంత ఖర్చు అవుతుంది?',
+                        'faq2-a': 'మీ స్మార్ట్‌ఫోన్, టాబ్లెట్, స్మార్ట్ టీవీ, ల్యాప్‌టాప్ లేదా స్ట్రీమింగ్ పరికరంపై నెట్‌ఫ్లిక్స్‌ని చూడండి, అన్నీ ఒక నిర్ణీత నెలవారీ రుసుముకు. ప్లాన్లు నెలకు ₹149 నుండి ₹649 వరకు ఉంటాయి. అదనపు ఖర్చులు లేవు, కాంట్రాక్టులు లేవు.',
+                        'faq3-q': 'నేను ఎక్కడ చూడగలను?',
+                        'faq3-a': 'ఎక్కడైనా, ఎప్పుడైనా చూడండి. మీ వ్యక్తిగత కంప్యూటర్‌లో netflix.com వద్ద వెబ్‌లో లేదా నెట్‌ఫ్లిక్స్ యాప్‌ని అందించే ఏదైనా ఇంటర్నెట్-కనెక్ట్ పరికరంపై తక్షణంగా చూడటానికి మీ నెట్‌ఫ్లిక్స్ ఖాతాతో సైన్ ఇన్ చేయండి.',
+                        'faq4-q': 'నేను ఎలా రద్దు చేయగలను?',
+                        'faq4-a': 'నెట్‌ఫ్లిక్స్ అనువైనది. బాధించే ఒప్పందాలు లేవు మరియు బాధ్యతలు లేవు. మీరు రెండు క్లిక్‌లలో ఆన్‌లైన్‌లో మీ ఖాతాను సులభంగా రద్దు చేయవచ్చు. రద్దు చేయడానికి ఫీజులు లేవు - ఎప్పుడైనా మీ ఖాతాను ప్రారంభించండి లేదా ఆపండి.',
+                        'faq5-q': 'నెట్‌ఫ్లిక్స్‌లో నేను ఏమి చూడగలను?',
+                        'faq5-a': 'నెట్‌ఫ్లిక్స్‌లో ఫీచర్ ఫిల్మ్స్, డాక్యుమెంటరీలు, టీవీ షోలు, యానిమే, అవార్డు గెలుచుకున్న నెట్‌ఫ్లిక్స్ అసలు సిరీస్ మరియు మరిన్నింటి విస్తృత లైబ్రరీ ఉంది. మీకు ఇష్టమైనంత చూడండి, ఎప్పుడు చూడాలనుకున్నా.',
+                        'faq6-q': 'పిల్లలకు నెట్‌ఫ్లిక్స్ మంచిదా?',
+                        'faq6-a': 'పిల్లలు తమ స్వంత స్థలంలో కుటుంబ-స్నేహపూర్వక టీవీ షోలు మరియు సినిమాలను ఆస్వాదించేటప్పుడు తల్లిదండ్రులకు నియంత్రణ ఇవ్వడానికి నెట్‌ఫ్లిక్స్ కిడ్స్ అనుభవం మీ సభ్యత్వంలో చేర్చబడింది.',
+                        'ready-watch': 'చూడటానికి సిద్ధంగా ఉన్నారా? మీ సభ్యత్వాన్ని సృష్టించడానికి లేదా పునరారంభించడానికి మీ ఇమెయిల్‌ను నమోదు చేయండి.',
+                        'questions': 'ప్రశ్నలు ఉన్నాయా? కాల్ చేయండి',
+                        'faq': 'FAQ',
+                        'investor': 'ఇన్వెస్టర్ రిలేషన్స్',
+                        'privacy': 'గోప్యతా',
+                        'speed-test': 'స్పీడ్ టెస్ట్',
+                        'help-center': 'సహాయ కేంద్రం',
+                        'jobs': 'ఉద్యోగాలు',
+                        'cookie': 'కుకీ ప్రాధాన్యతలు',
+                        'legal': 'చట్టపరమైన నోటీసులు',
+                        'account': 'ఖాతా',
+                        'ways-watch': 'చూడటానికి మార్గాలు',
+                        'corporate': 'కార్పొరేట్ సమాచారం',
+                        'only-netflix': 'నెట్‌ఫ్లిక్స్‌లో మాత్రమే',
+                        'media-center': 'మీడియా సెంటర్',
+                        'terms': 'వినియోగ నియమాలు',
+                        'contact': 'మాకు సంప్రదించండి',
+                        'netflix-india': 'నెట్‌ఫ్లిక్స్ ఇండియా'
                     }
                 };
                 
@@ -1468,3 +1557,4 @@
         const netflix = new NetflixClone();
     </script>
 </body>
+</html>
